@@ -1,0 +1,194 @@
+# API_CONTRACT.md
+
+---
+
+## Endpoints
+
+---
+
+### 1. `POST /upload`
+
+**Description:** Receives an Excel file, runs cuadratura validation, returns full report and session ID for later download.
+
+**Auth Required:** No
+
+**Request**
+
+| Field | Location | Type | Required | Notes |
+|---|---|---|---|---|
+| `file` | form-data | binary (`.xlsx`) | Yes | `multipart/form-data` |
+
+**Responses**
+
+#### 200 OK
+
+```json
+{
+  "session_id": "550e8400-e29b-41d4-a716-446655440000",
+  "reporte": {
+    "session_id": "550e8400-e29b-41d4-a716-446655440000",
+    "resumen": {
+      "total_filas": 42,
+      "filas_validas": 40,
+      "filas_invalidas": 2,
+      "tolerancia_usada": 0.01,
+      "archivo_nombre": "cobranzas_mayo.xlsx"
+    },
+    "filas": [
+      {
+        "row_index": 0,
+        "descripcion": "string",
+        "valor_pesos": 0.0,
+        "valor_miles": 0.0,
+        "valor_miles_calculado": 0.0,
+        "diferencia": 0.0,
+        "es_valido": true,
+        "mensaje_error": null
+      }
+    ],
+    "tiene_errores": true,
+    "timestamp": "2024-05-20T14:30:00Z"
+  }
+}
+```
+
+| Field | Type | Notes |
+|---|---|---|
+| `session_id` | `string` (UUID4) | Identifies this upload session |
+| `reporte.session_id` | `string` (UUID4) | Same UUID as top-level `session_id` |
+| `reporte.resumen.total_filas` | `integer` | Total rows processed |
+| `reporte.resumen.filas_validas` | `integer` | Count of rows where `es_valido == true` |
+| `reporte.resumen.filas_invalidas` | `integer` | Count of rows where `es_valido == false` |
+| `reporte.resumen.tolerancia_usada` | `float` | Tolerance value applied (default `0.01`) |
+| `reporte.resumen.archivo_nombre` | `string` | Original uploaded filename |
+| `reporte.filas[].row_index` | `integer` | 0-based row index in the Excel sheet |
+| `reporte.filas[].descripcion` | `string` | Description/label from column A |
+| `reporte.filas[].valor_pesos` | `float` | Raw value in pesos from column B |
+| `reporte.filas[].valor_miles` | `float` | Raw value in miles (thousands) from column C |
+| `reporte.filas[].valor_miles_calculado` | `float` | `valor_pesos / 1000`, computed by validator |
+| `reporte.filas[].diferencia` | `float` | `valor_miles - valor_miles_calculado` |
+| `reporte.filas[].es_valido` | `boolean` | `true` if `abs(diferencia) <= tolerancia_usada` |
+| `reporte.filas[].mensaje_error` | `string \| null` | `null` if valid; error description if invalid |
+| `reporte.tiene_errores` | `boolean` | `true` if `filas_invalidas > 0` |
+| `reporte.timestamp` | `string` (ISO 8601) | Datetime of processing |
+
+#### 400 Bad Request
+
+```json
+{
+  "detail": "string",
+  "codigo": "string"
+}
+```
+
+| Field | Type | Notes |
+|---|---|---|
+| `detail` | `string` | Human-readable error message |
+| `codigo` | `string` | Machine-readable error code |
+
+**Trigger:** Invalid file type, missing columns, corrupt file.
+
+#### 422 Unprocessable Entity
+
+```json
+{
+  "detail": "string",
+  "codigo": "string"
+}
+```
+
+| Field | Type | Notes |
+|---|---|---|
+| `detail` | `string` | Human-readable error message |
+| `codigo` | `string` | Machine-readable error code |
+
+**Trigger:** Unprocessable entity (pandas parse failure).
+
+#### 500 Internal Server Error
+
+```json
+{
+  "detail": "string",
+  "codigo": "string"
+}
+```
+
+| Field | Type | Notes |
+|---|---|---|
+| `detail` | `string` | Human-readable error message |
+| `codigo` | `string` | Machine-readable error code |
+
+**Trigger:** Unexpected server error.
+
+---
+
+### 2. `GET /download/{session_id}`
+
+**Description:** Returns the annotated Excel file for a previously processed session. Rows with errors are highlighted in red; valid rows in green.
+
+**Auth Required:** No
+
+**Request**
+
+| Field | Location | Type | Required | Notes |
+|---|---|---|---|---|
+| `session_id` | path | `string` (UUID4) | Yes | Returned by `POST /upload` |
+
+**Responses**
+
+#### 200 OK
+
+| Header | Value |
+|---|---|
+| `Content-Type` | `application/vnd.openxmlformats-officedocument.spreadsheetml.sheet` |
+| `Content-Disposition` | `attachment; filename="cuadratura_anotado_{session_id}.xlsx"` |
+
+**Body:** Binary `.xlsx` file stream.
+
+#### 404 Not Found
+
+```json
+{
+  "detail": "string",
+  "codigo": "string"
+}
+```
+
+| Field | Type | Notes |
+|---|---|---|
+| `detail` | `string` | Human-readable error message |
+| `codigo` | `string` | Machine-readable error code |
+
+**Trigger:** Session not found or expired.
+
+---
+
+### 3. `GET /health`
+
+**Description:** Health check for Cloud Run liveness probe.
+
+**Auth Required:** No
+
+**Request:** No parameters.
+
+**Responses**
+
+#### 200 OK
+
+```json
+{ "status": "ok" }
+```
+
+| Field | Type | Notes |
+|---|---|---|
+| `status` | `string` | Value is `"ok"` |
+
+---
+
+## Summary Table
+
+| Method | Path | Request Body / Params | Success Status | Error Statuses | Auth |
+|---|---|---|---|---|---|
+| `POST` | `/upload` | `multipart/form-data`: `file` (binary `.xlsx`, required) | `200` → `UploadResponse` | `400`, `422`, `500` → `ErrorResponse` | No |
+| `GET` | `/download/{session_id}` | Path param: `session_id` (UUID4, required) | `200` → binary `.xlsx` stream | `404` → `ErrorResponse` | No |
+| `GET` | `/health` | None | `200` → `{ "status": "ok" }` | — | No |

@@ -1,0 +1,142 @@
+{
+  "project_id": "0bb2a643-287f-4d84-bb2d-09fd644cfc70",
+  "project_name": "Plan Vital Cuadratura",
+  "goal": "Implementar el proyecto: Plan Vital Cuadratura\n\nVisión: Plan Vital necesita automatizar la validación de cuadratura de totales en archivos Excel generados por el proceso de cobranzas, tarea que actualmente consume ~30 minutos por archivo y está sujeta a errores humanos sin trazabilidad. Se propone d",
+  "last_updated": "2026-05-28T13:23:49.481656Z",
+  "total_items": 7,
+  "completed_count": 7,
+  "status": "completed",
+  "current_item_index": 7,
+  "spec_file": "SPEC.md",
+  "plan_file": "DEVELOPMENT_PLAN.md",
+  "contract_manifest_available": true,
+  "all_files_created": [
+    "backend/app/models.py",
+    "backend/app/utils/logger.py",
+    "backend/app/services/session_store.py",
+    "backend/requirements.txt",
+    "frontend/src/types/index.ts",
+    "backend/app/main.py",
+    "backend/app/services/validator.py",
+    "backend/app/services/excel_writer.py",
+    "backend/app/routers/upload.py",
+    "backend/app/routers/download.py",
+    "frontend/package.json",
+    "frontend/vite.config.js",
+    "frontend/index.html",
+    "frontend/src/main.jsx",
+    "frontend/src/App.jsx",
+    "frontend/src/services/api.js",
+    "frontend/src/hooks/useValidation.jsx",
+    "frontend/src/components/DownloadButton.jsx",
+    "frontend/src/components/DropZone.jsx",
+    "frontend/src/components/ErrorBanner.jsx",
+    "frontend/src/components/ReportTable.jsx",
+    "frontend/src/components/SummaryCard.jsx",
+    "frontend/src/assets/planvital-logo.png",
+    "docker-compose.yml",
+    "run.sh",
+    "README.md",
+    ".env.example",
+    ".gitignore",
+    "backend/app/utils/__init__.py",
+    "backend/app/services/__init__.py",
+    "backend/app/routers/__init__.py",
+    "Dockerfile"
+  ],
+  "items": [
+    {
+      "item_number": 1,
+      "title": "Foundation — Pydantic Models, Config, Logger, Session Store, Init Files",
+      "wave": 1,
+      "files_created": [
+        "backend/app/models.py",
+        "backend/app/utils/logger.py",
+        "backend/app/services/session_store.py",
+        "backend/requirements.txt",
+        "frontend/src/types/index.ts"
+      ],
+      "completed_at": "2026-05-28T13:13:59.326167Z"
+    },
+    {
+      "item_number": 2,
+      "title": "Backend Core — FastAPI App, Validator Service, Excel Writer",
+      "wave": 2,
+      "files_created": [
+        "backend/app/main.py",
+        "backend/app/services/validator.py",
+        "backend/app/services/excel_writer.py"
+      ],
+      "completed_at": "2026-05-28T13:15:17.221061Z"
+    },
+    {
+      "item_number": 3,
+      "title": "Backend Routers — POST /upload and GET /download/{session_id}",
+      "wave": 3,
+      "files_created": [
+        "backend/app/routers/upload.py",
+        "backend/app/routers/download.py"
+      ],
+      "completed_at": "2026-05-28T13:15:49.478306Z"
+    },
+    {
+      "item_number": 4,
+      "title": "Frontend Core — Vite Config, App Shell, API Service, useValidation Hook",
+      "wave": 2,
+      "files_created": [
+        "frontend/package.json",
+        "frontend/vite.config.js",
+        "frontend/index.html",
+        "frontend/src/main.jsx",
+        "frontend/src/App.jsx",
+        "frontend/src/services/api.js",
+        "frontend/src/hooks/useValidation.jsx",
+        "frontend/src/components/DownloadButton.jsx",
+        "frontend/src/components/DropZone.jsx",
+        "frontend/src/components/ErrorBanner.jsx",
+        "frontend/src/components/ReportTable.jsx",
+        "frontend/src/components/SummaryCard.jsx"
+      ],
+      "completed_at": "2026-05-28T13:19:56.240908Z"
+    },
+    {
+      "item_number": 5,
+      "title": "Frontend Components — DropZone, ReportTable, SummaryCard, DownloadButton, ErrorBanner",
+      "wave": 3,
+      "files_created": [
+        "frontend/src/components/DropZone.jsx",
+        "frontend/src/components/ReportTable.jsx",
+        "frontend/src/components/SummaryCard.jsx",
+        "frontend/src/components/DownloadButton.jsx",
+        "frontend/src/components/ErrorBanner.jsx",
+        "frontend/src/assets/planvital-logo.png"
+      ],
+      "completed_at": "2026-05-28T13:21:55.042024Z"
+    },
+    {
+      "item_number": 6,
+      "title": "Infrastructure & Deployment — Docker Compose, run.sh, README, .gitignore",
+      "wave": 4,
+      "files_created": [
+        "docker-compose.yml",
+        "run.sh",
+        "README.md",
+        ".env.example",
+        ".gitignore"
+      ],
+      "completed_at": "2026-05-28T13:23:39.582540Z"
+    },
+    {
+      "item_number": 7,
+      "title": "Recovery Attempt 1/2: Fix Missing/Defective Files",
+      "wave": 1,
+      "files_created": [
+        "backend/app/utils/__init__.py",
+        "backend/app/services/__init__.py",
+        "backend/app/routers/__init__.py",
+        "Dockerfile"
+      ],
+      "completed_at": "2026-05-28T13:23:49.481656Z"
+    }
+  ]
+}
